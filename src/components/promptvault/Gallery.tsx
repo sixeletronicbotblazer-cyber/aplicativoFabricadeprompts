@@ -21,6 +21,7 @@ import {
   NovosFormatoCategoriaView,
 } from "./novos/NovosFormatos";
 import { NovosFormatosGuideDialog } from "./novos/NovosFormatosGuide";
+import { UpdateNoticePopup } from "./UpdateNoticePopup";
 import { NOVOS_FORMATOS_TOTAL, getNfCategoria } from "@/lib/novos-formatos";
 
 const PAGE_SIZE = 24;
@@ -396,6 +397,8 @@ export function Gallery() {
       <PromptModal prompt={selected} open={modalOpen} onOpenChange={setModalOpen} isFavorite={selected ? isFav(selected.id) : false} onToggleFavorite={handleToggleFav} />
       <UsageGuidePopup open={guideOpen} onOpenChange={handleGuideOpenChange} variant={guideVariant} />
       <NovosFormatosGuideDialog open={nfGuideOpen} onOpenChange={setNfGuideOpen} />
+      {/* Pop pequeno e rápido: aviso de atualização de sexta-feira */}
+      <UpdateNoticePopup />
     </div>
   );
 }
