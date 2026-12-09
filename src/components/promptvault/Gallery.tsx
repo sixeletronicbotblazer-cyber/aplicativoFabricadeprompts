@@ -8,6 +8,7 @@ import { useFavoritesStore } from "@/lib/favorites-store";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { applyFilter, countFor, filterLabel, isPovPrompt, type Filter, ALL_FILTER } from "./filters";
+import { ModeBlocks } from "./ModeBlocks";
 import { Sidebar, MobileSidebar } from "./Sidebar";
 import { SearchBar } from "./SearchBar";
 import { PromptCard } from "./PromptCard";
@@ -58,6 +59,18 @@ export function Gallery() {
 
   const setFilter = (f: Filter) => { setFilterState(f); setPage(0); };
   const setQuery = (q: string) => { setQueryState(q); setPage(0); };
+
+  /* ── Dois blocos de modo (topo, em primeiro lugar):
+     acervo clássico com vídeos ↔ Novos formatos do manual ── */
+  const isNf = isNfAll || isNfCat;
+  const goToAcervo = () => {
+    setFilter(ALL_FILTER);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const goToNovos = () => {
+    setFilter({ kind: "novos-formatos" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   /* ── First-access educational popup (once per user per guide version).
      Small delay so the library renders first; never blocks navigation —
@@ -212,6 +225,13 @@ export function Gallery() {
                 </div>
               </div>
             </div>
+
+            {/* ── DOIS BLOCOS DE MODO — em primeiro lugar no topo ── */}
+            <ModeBlocks
+              active={isNf ? "novos" : "acervo"}
+              onSelectAcervo={goToAcervo}
+              onSelectNovos={goToNovos}
+            />
 
             {isNfAll ? (
               <NovosFormatosOverview onSelectCategory={(id) => setFilter({ kind: "novo-formato", value: id })} onOpenGuide={() => setNfGuideOpen(true)} />
