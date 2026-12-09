@@ -8,6 +8,7 @@ import {
   hasWorkingMedia,
   hasSupabaseVideo,
 } from "@/lib/prompts";
+import { NOVOS_FORMATOS_TOTAL, getNfCategoria } from "@/lib/novos-formatos";
 
 export type Filter =
   | { kind: "all" }
@@ -19,7 +20,11 @@ export type Filter =
   | { kind: "updates" }
   | { kind: "novidades" }
   | { kind: "videos-with-ref" }
-  | { kind: "videos-no-ref" };
+  | { kind: "videos-no-ref" }
+  /** Visão geral do acervo "Novos formatos" (30 prompts do manual). */
+  | { kind: "novos-formatos" }
+  /** Uma categoria do acervo novo (FC, FP, ME, PS, PC, PV). */
+  | { kind: "novo-formato"; value: string };
 
 export const ALL_FILTER: Filter = { kind: "all" };
 
@@ -46,6 +51,10 @@ export function filterKey(f: Filter): string {
       return "videos-with-ref";
     case "videos-no-ref":
       return "videos-no-ref";
+    case "novos-formatos":
+      return "novos-formatos";
+    case "novo-formato":
+      return `novo-formato:${f.value}`;
 
   }
 }
@@ -83,6 +92,10 @@ export function countFor(f: Filter, favIds: string[]): number {
       return PROMPTS.filter((p) => p.type === "Vídeo" && hasWorkingMedia(p)).length;
     case "videos-no-ref":
       return PROMPTS.filter((p) => p.type === "Vídeo" && !hasWorkingMedia(p)).length;
+    case "novos-formatos":
+      return NOVOS_FORMATOS_TOTAL;
+    case "novo-formato":
+      return getNfCategoria(f.value)?.prompts.length ?? 0;
 
   }
 }
@@ -208,6 +221,11 @@ export function applyFilter(
       );
     case "videos-no-ref":
       return prompts.filter((p) => p.type === "Vídeo" && !hasWorkingMedia(p));
+    /* Acervo "Novos formatos" é renderizado por componentes próprios;
+       a galeria antiga apenas não lista nada nestes filtros. */
+    case "novos-formatos":
+    case "novo-formato":
+      return [];
 
   }
 }
@@ -234,6 +252,10 @@ export function filterLabel(f: Filter): string {
       return "Vídeo";
     case "videos-no-ref":
       return "Vídeos Parte 2";
+    case "novos-formatos":
+      return "Novos formatos";
+    case "novo-formato":
+      return getNfCategoria(f.value)?.name ?? "Novos formatos";
 
   }
 }

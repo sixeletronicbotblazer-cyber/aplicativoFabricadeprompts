@@ -15,6 +15,12 @@ import { PromptModal } from "./PromptModal";
 import { EmptyState } from "./EmptyState";
 import { UsageGuidePopup } from "./UsageGuidePopup";
 import { hasSeenUsageGuide, markUsageGuideSeen } from "@/lib/usage-guide-store";
+import {
+  NovosFormatosOverview,
+  NovosFormatoCategoriaView,
+} from "./novos/NovosFormatos";
+import { NovosFormatosGuideDialog } from "./novos/NovosFormatosGuide";
+import { NOVOS_FORMATOS_TOTAL, getNfCategoria } from "@/lib/novos-formatos";
 
 const PAGE_SIZE = 24;
 
@@ -31,6 +37,12 @@ export function Gallery() {
   const [guideVariant, setGuideVariant] = useState<"onboarding" | "manual">("manual");
   /** "Sem referência visual" section starts collapsed to reduce noise */
   const [noRefOpen, setNoRefOpen] = useState(false);
+  /** Guia rápido dos Novos formatos ("Como usar estes prompts") */
+  const [nfGuideOpen, setNfGuideOpen] = useState(false);
+
+  const isNfAll = filter.kind === "novos-formatos";
+  const isNfCat = filter.kind === "novo-formato";
+  const nfCategoria = isNfCat ? getNfCategoria(filter.value) : undefined;
 
   const favIds = useFavoritesStore((s) => s.ids);
   const toggleFav = useFavoritesStore((s) => s.toggle);
@@ -103,6 +115,9 @@ export function Gallery() {
     });
   }, [filter, query, favIds]);
 
+  /** Total exibido no cabeçalho (acervo antigo + novos formatos) */
+  const headerTotal = isNfAll || isNfCat ? NOVOS_FORMATOS_TOTAL : filtered.length;
+
   const visibleCount = PAGE_SIZE * (page + 1);
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
@@ -159,7 +174,7 @@ export function Gallery() {
               <div className="grid h-7 w-7 place-items-center rounded-lg bg-brand-gradient glow-purple"><Gem className="h-3.5 w-3.5 text-white" /></div>
               <div className="leading-tight">
                 <p className="text-[13px] font-semibold tracking-wide">Fábrica de Prompts</p>
-                <p className="text-[9px] text-muted-foreground/50">{filtered.length} prompts</p>
+                <p className="text-[9px] text-muted-foreground/50">{headerTotal} prompts</p>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -182,7 +197,7 @@ export function Gallery() {
                   <p className="mt-1 text-sm text-muted-foreground/60">Escolha uma referência, veja o formato e copie o prompt pronto para usar.</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  {totalFilteredVideos > 0 && (
+                  {!isNfAll && !isNfCat && totalFilteredVideos > 0 && (
                     <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-2">
                       <Video className="h-4 w-4 text-emerald-400" />
                       <span className="text-sm font-bold tabular-nums text-emerald-400">{totalFilteredVideos}</span>
@@ -191,13 +206,19 @@ export function Gallery() {
                   )}
                   <div className="flex items-center gap-2 rounded-xl border border-border-card bg-white/[0.03] px-4 py-2">
                     <LayoutGrid className="h-4 w-4 text-muted-foreground/50" />
-                    <span className="text-sm font-semibold tabular-nums text-foreground">{filtered.length}</span>
+                    <span className="text-sm font-semibold tabular-nums text-foreground">{headerTotal}</span>
                     <span className="text-xs text-muted-foreground/50">prompts</span>
                   </div>
                 </div>
               </div>
             </div>
 
+            {isNfAll ? (
+              <NovosFormatosOverview onSelectCategory={(id) => setFilter({ kind: "novo-formato", value: id })} onOpenGuide={() => setNfGuideOpen(true)} />
+            ) : isNfCat && nfCategoria ? (
+              <NovosFormatoCategoriaView categoria={nfCategoria} onOpenGuide={() => setNfGuideOpen(true)} />
+            ) : (
+              <>
             <SearchBar query={query} onQueryChange={setQuery} filter={filter} onFilterChange={setFilter} onOpenMenu={() => setMobileOpen(true)} onOpenGuide={() => setGuideOpen(true)} counts={counts} />
 
             {/* Filter info bar — more compact on mobile */}
@@ -338,6 +359,8 @@ export function Gallery() {
                 </Button>
               </div>
             )}
+              </>
+            )}
           </div>
         </main>
       </div>
@@ -347,11 +370,12 @@ export function Gallery() {
             <div className="grid h-6 w-6 place-items-center rounded-lg bg-brand-gradient"><Gem className="h-3 w-3 text-white" /></div>
             <p className="text-[11px] sm:text-xs text-muted-foreground"><span className="font-semibold text-foreground">Fábrica de Prompts</span>{" "}TikTok Shop · Seu acervo visual de prompts prontos para copiar, colar e usar.</p>
           </div>
-          <p className="text-[10px] sm:text-[11px] text-muted-foreground/70">{PROMPTS.length} prompts disponíveis</p>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground/70">{PROMPTS.length} prompts · {NOVOS_FORMATOS_TOTAL} novos formatos</p>
         </div>
       </footer>
       <PromptModal prompt={selected} open={modalOpen} onOpenChange={setModalOpen} isFavorite={selected ? isFav(selected.id) : false} onToggleFavorite={handleToggleFav} />
       <UsageGuidePopup open={guideOpen} onOpenChange={handleGuideOpenChange} variant={guideVariant} />
+      <NovosFormatosGuideDialog open={nfGuideOpen} onOpenChange={setNfGuideOpen} />
     </div>
   );
 }

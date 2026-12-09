@@ -24,6 +24,9 @@ import {
   ChevronDown,
   Gem,
   Star,
+  Smartphone,
+  ScanFace,
+  Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +49,8 @@ interface NavItem {
   isNew?: boolean;
   /** Highlighted "hot" item (POV) — gets special styling */
   isHot?: boolean;
+  /** Destaque visual para categorias faceless dos Novos formatos */
+  isFaceless?: boolean;
 }
 
 interface NavSection {
@@ -55,6 +60,19 @@ interface NavSection {
 }
 
 const NAV_SECTIONS: NavSection[] = [
+  {
+    title: "NOVOS FORMATOS",
+    defaultOpen: true,
+    items: [
+      { label: "Novos formatos — tudo", icon: Sparkles, filter: { kind: "novos-formatos" }, isNew: true },
+      { label: "FC — Celular cobrindo o rosto", icon: Smartphone, filter: { kind: "novo-formato", value: "FC" }, isNew: true, isFaceless: true },
+      { label: "FP — Do pescoço para baixo", icon: ScanFace, filter: { kind: "novo-formato", value: "FP" }, isNew: true, isFaceless: true },
+      { label: "ME — Manequim na esteira", icon: Video, filter: { kind: "novo-formato", value: "ME" }, isNew: true, isFaceless: true },
+      { label: "PS — Roupa sobre superfície", icon: LayoutGrid, filter: { kind: "novo-formato", value: "PS" }, isNew: true },
+      { label: "PC — Roupa no cabide", icon: Shirt, filter: { kind: "novo-formato", value: "PC" }, isNew: true },
+      { label: "PV — Provador com rosto", icon: User, filter: { kind: "novo-formato", value: "PV" }, isNew: true },
+    ],
+  },
   {
     title: "PRINCIPAL",
     defaultOpen: true,
@@ -222,7 +240,9 @@ function SidebarContent({ filter, onSelect, onClose }: SidebarContentProps) {
                                 : "bg-brand-purple/15 text-white"
                               : item.isHot
                                 ? "text-amber-200/90 hover:bg-amber-500/10 hover:text-amber-100"
-                                : "text-muted-foreground/60 hover:bg-white/[0.04] hover:text-foreground"
+                                : item.isFaceless
+                                  ? "text-amber-200/80 hover:bg-amber-500/10 hover:text-amber-100"
+                                  : "text-muted-foreground/60 hover:bg-white/[0.04] hover:text-foreground"
                           )}
                         >
                           <span
@@ -234,7 +254,9 @@ function SidebarContent({ filter, onSelect, onClose }: SidebarContentProps) {
                                   : "bg-brand-gradient text-white shadow-sm"
                                 : item.isHot
                                   ? "bg-amber-500/15 text-amber-300/80 group-hover:text-amber-200"
-                                  : "bg-white/[0.04] text-muted-foreground/40 group-hover:text-foreground"
+                                  : item.isFaceless
+                                    ? "bg-amber-500/10 text-amber-300/70 group-hover:text-amber-200"
+                                    : "bg-white/[0.04] text-muted-foreground/40 group-hover:text-foreground"
                             )}
                           >
                             <Icon className="h-3.5 w-3.5" />
