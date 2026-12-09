@@ -1,10 +1,4 @@
-export type PromptType =
-  | "Imagem"
-  | "Vídeo"
-  | "POV"
-  | "Selfie"
-  | "UGC"
-  | "Produto";
+export type PromptType = "Vídeo" | "POV";
 
 export type PromptCategory =
   | "POV"
@@ -13,18 +7,12 @@ export type PromptCategory =
   | "Produto"
   | "Moda"
   | "Masculino"
-  | "Casal"
-  | "Lingerie"
-  | "Movimento"
-  | "Natal"
+  | "TikTok Shop"
   | "Gancho"
   | "Transição"
-  | "PET"
-  | "Infantil"
-  | "TikTok Shop"
-  | "Identidade AI"
-  | "Imagem"
-  | "Vídeo";
+  | "Movimento"
+  | "Vídeo"
+  | "Natal";
 
 export interface Prompt {
   id: string;
@@ -50,6 +38,8 @@ export interface Prompt {
 
 /**
  * Base de dados da galeria.
+ * Contém APENAS prompts cujo mídia (vídeo/imagem) está hospedada no
+ * projeto Supabase atual (yhfudstfhlzkcaumruop) — incluindo os vídeos do Drive.
  */
 import promptsData from "./prompts-data.json";
 
@@ -65,28 +55,15 @@ export const CATEGORIES: PromptCategory[] = [
   "Produto",
   "Moda",
   "Masculino",
-  "Casal",
-  "Lingerie",
-  "Movimento",
-  "Natal",
+  "TikTok Shop",
   "Gancho",
   "Transição",
-  "PET",
-  "Infantil",
-  "TikTok Shop",
-  "Identidade AI",
-  "Imagem",
+  "Movimento",
   "Vídeo",
+  "Natal",
 ];
 
-export const TYPE_BADGES: PromptType[] = [
-  "Imagem",
-  "Vídeo",
-  "POV",
-  "Selfie",
-  "UGC",
-  "Produto",
-];
+export const TYPE_BADGES: PromptType[] = ["Vídeo", "POV"];
 
 /** Conta prompts por categoria (para a sidebar). */
 export function countByCategory(): Record<string, number> {
@@ -99,9 +76,8 @@ export function countByCategory(): Record<string, number> {
 
 /**
  * Known broken hosts — old Supabase returns 402, auroraprompts.com is down,
- * i.imgur.com is blocked in this environment.
- * All URLs pointing to these hosts have been migrated to local /sb/ paths
- * or the new Supabase project (yhfudstfhlzkcaumruop).
+ * i.imgur.com is blocked in this environment, catbox is no longer used.
+ * A base atual contém somente mídia do projeto Supabase vigente.
  */
 const BROKEN_HOSTS = [
   "luoyccnsbgoxdhcqyvdb.supabase.co",

@@ -3,14 +3,12 @@
 import { useState } from "react";
 import {
   LayoutGrid,
-  Image as ImageIcon,
   Film,
   Camera,
   Eye,
   User,
   Hand,
   ShoppingCart,
-  ScanFace,
   Heart,
   RefreshCw,
   LifeBuoy,
@@ -18,13 +16,9 @@ import {
   UserCircle,
   Sparkles,
   X,
-  Target,
-  PawPrint,
-  Baby,
   TreePine,
   Zap,
   ArrowRightLeft,
-  Users,
   Move,
   Shirt,
   ChevronDown,
@@ -68,7 +62,6 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "POV", icon: Eye, filter: { kind: "pov" }, isHot: true },
       { label: "Todos os prompts", icon: LayoutGrid, filter: { kind: "all" } },
       { label: "Novidades", icon: Sparkles, filter: { kind: "novidades" }, isNew: true },
-      { label: "Imagem", icon: ImageIcon, filter: { kind: "type", value: "Imagem" } },
       { label: "Vídeo", icon: Film, filter: { kind: "videos-with-ref" } },
     ],
   },
@@ -80,6 +73,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "Selfie", icon: User, filter: { kind: "category", value: "Selfie" } },
       { label: "Produto", icon: Hand, filter: { kind: "category", value: "Produto" } },
       { label: "Moda", icon: Shirt, filter: { kind: "category", value: "Moda" }, isNew: true },
+      { label: "Masculino", icon: User, filter: { kind: "category", value: "Masculino" } },
     ],
   },
   {
@@ -89,8 +83,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "Natal", icon: TreePine, filter: { kind: "category", value: "Natal" }, isNew: true },
       { label: "Ganchos", icon: Zap, filter: { kind: "category", value: "Gancho" }, isNew: true },
       { label: "Transições", icon: ArrowRightLeft, filter: { kind: "category", value: "Transição" }, isNew: true },
-      { label: "PET", icon: PawPrint, filter: { kind: "category", value: "PET" } },
-      { label: "Infantil", icon: Baby, filter: { kind: "category", value: "Infantil" } },
+      { label: "Movimento", icon: Move, filter: { kind: "category", value: "Movimento" } },
     ],
   },
   {
@@ -98,7 +91,6 @@ const NAV_SECTIONS: NavSection[] = [
     defaultOpen: false,
     items: [
       { label: "TikTok Shop", icon: ShoppingCart, filter: { kind: "category", value: "TikTok Shop" } },
-      { label: "Identidade AI", icon: ScanFace, filter: { kind: "category", value: "Identidade AI" } },
     ],
   },
   {
