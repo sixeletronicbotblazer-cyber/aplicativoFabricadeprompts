@@ -12,6 +12,7 @@ import {
   Play,
   Loader2,
   RefreshCw,
+  Info,
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -26,6 +27,7 @@ import type { Prompt, PromptType } from "@/lib/prompts";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/copy";
 import { toast } from "sonner";
+import { UsageGuidePopup } from "./UsageGuidePopup";
 
 /* ─── Type badge styles ─── */
 const TYPE_STYLE: Record<PromptType, string> = {
@@ -55,6 +57,8 @@ export function PromptModal({
 }: PromptModalProps) {
   /* ─── Copy state ─── */
   const [copied, setCopied] = useState(false);
+  /* ─── "Como usar corretamente?" guide panel (small, non-blocking) ─── */
+  const [guideOpen, setGuideOpen] = useState(false);
 
   /* ─── Video playback state ─── */
   const [videoLoading, setVideoLoading] = useState(false);
@@ -406,6 +410,21 @@ export function PromptModal({
                 )}
               </div>
 
+              {/* ── Discreet usage notice (near copy actions, never covering content) ── */}
+              <div className="mt-3 sm:mt-4 flex items-start gap-2 rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2 flex-shrink-0">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-purple/70" aria-hidden="true" />
+                <p className="text-[11px] leading-snug text-muted-foreground">
+                  Antes de copiar: confira se sua imagem corresponde ao exemplo e personalize o comando para o seu personagem ou produto.{" "}
+                  <button
+                    type="button"
+                    onClick={() => setGuideOpen(true)}
+                    className="font-semibold text-brand-purple underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-purple/50"
+                  >
+                    Como usar corretamente?
+                  </button>
+                </p>
+              </div>
+
               {/* ── Bottom actions ── */}
               <div className="mt-3 sm:mt-4 flex items-center gap-2 flex-shrink-0">
                 <Button
@@ -459,6 +478,9 @@ export function PromptModal({
           </div>
         )}
       </DialogContent>
+
+      {/* Usage guide panel — opens above the prompt details (manual variant) */}
+      <UsageGuidePopup open={guideOpen} onOpenChange={setGuideOpen} variant="manual" />
     </Dialog>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Gem, Heart, ChevronDown, Film, HelpCircle, LayoutGrid, Menu, Sparkles, Star, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PROMPTS, type Prompt, hasWorkingVideo, hasWorkingImage, hasSupabaseVideo } from "@/lib/prompts";
@@ -14,6 +14,7 @@ import { PromptCard } from "./PromptCard";
 import { PromptModal } from "./PromptModal";
 import { EmptyState } from "./EmptyState";
 import { UsageGuidePopup } from "./UsageGuidePopup";
+import { hasSeenUsageGuide, markUsageGuideSeen } from "@/lib/usage-guide-store";
 
 const PAGE_SIZE = 24;
 
@@ -26,6 +27,8 @@ export function Gallery() {
   const [modalOpen, setModalOpen] = useState(false);
   /** Usage guide dialog (opened from the info bar and the "?" search button) */
   const [guideOpen, setGuideOpen] = useState(false);
+  /** Usage guide variant: "onboarding" when auto-shown on first access */
+  const [guideVariant, setGuideVariant] = useState<"onboarding" | "manual">("manual");
   /** "Sem referência visual" section starts collapsed to reduce noise */
   const [noRefOpen, setNoRefOpen] = useState(false);
 
@@ -43,6 +46,28 @@ export function Gallery() {
 
   const setFilter = (f: Filter) => { setFilterState(f); setPage(0); };
   const setQuery = (q: string) => { setQueryState(q); setPage(0); };
+
+  /* ── First-access educational popup (once per user per guide version).
+     Small delay so the library renders first; never blocks navigation —
+     the dialog is dismissible (Esc / backdrop / button). ── */
+  useEffect(() => {
+    if (hasSeenUsageGuide()) return;
+    const t = window.setTimeout(() => {
+      setGuideVariant("onboarding");
+      setGuideOpen(true);
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  /** Close guide and persist "seen" (works for both auto and manual opens) */
+  const handleGuideOpenChange = (open: boolean) => {
+    setGuideOpen(open);
+    if (!open) {
+      markUsageGuideSeen();
+      // After the first dismissal, subsequent manual opens use the compact label
+      setGuideVariant("manual");
+    }
+  };
 
   const filtered = useMemo(() => {
     const base = applyFilter(PROMPTS, filter, favIds);
@@ -208,7 +233,7 @@ export function Gallery() {
                   className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-card bg-white/[0.03] px-3 text-[12px] sm:text-[13px] font-medium text-muted-foreground transition-colors hover:bg-white/[0.07] hover:text-foreground"
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
-                  Como usar
+                  Guia de uso dos prompts
                 </button>
               </div>
             </div>
@@ -326,7 +351,7 @@ export function Gallery() {
         </div>
       </footer>
       <PromptModal prompt={selected} open={modalOpen} onOpenChange={setModalOpen} isFavorite={selected ? isFav(selected.id) : false} onToggleFavorite={handleToggleFav} />
-      <UsageGuidePopup open={guideOpen} onOpenChange={setGuideOpen} />
+      <UsageGuidePopup open={guideOpen} onOpenChange={handleGuideOpenChange} variant={guideVariant} />
     </div>
   );
 }
